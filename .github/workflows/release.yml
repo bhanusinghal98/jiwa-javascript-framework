@@ -1,0 +1,112 @@
+# Builds Jiwa for Windows and macOS and attaches the files to a GitHub release.
+# Push a tag such as v0.6.0, or select an existing tag from the Actions tab.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v0.6.0"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Prepare a draft until both builds have been verified
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$TAG" = "v$(node -p 'require("./package.json").version')"
+          if gh release view "$TAG" --json isDraft > "$RUNNER_TEMP/release.json"; then
+            jq -e '.isDraft' "$RUNNER_TEMP/release.json"
+          elif test -f "releases/$TAG.md"; then
+            gh release create "$TAG" --verify-tag --draft --title "Jiwa $TAG" --notes-file "releases/$TAG.md"
+          else
+            gh release create "$TAG" --verify-tag --draft --title "Jiwa $TAG" --generate-notes
+          fi
+
+  windows:
+    needs: release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build the installer and portable zip
+        run: npx electron-builder --win --x64 --publish never
+      - run: node scripts/verify-update.js win32 x64
+      - name: Upload to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          cp Jiwa-*-win-x64-Setup.exe Jiwa-Windows-Setup.exe
+          cp Jiwa-*-win-x64.zip Jiwa-Windows-Portable.zip
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            Jiwa-*-win-x64-Setup.exe Jiwa-*-win-x64-Setup.exe.blockmap latest.yml \
+            Jiwa-*-win-x64.zip Jiwa-Windows-Setup.exe Jiwa-Windows-Portable.zip
+
+  mac:
+    needs: release
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Include the Apple silicon native module on the Intel builder
+        run: npm install --no-save --force --ignore-scripts @koromix/koffi-darwin-arm64@3.5.0
+      - name: Build the disk image and zip for Apple silicon
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        # Ad-hoc signed, not notarized: see the README for the first launch.
+        run: npx electron-builder --mac dmg zip --arm64 --publish never -c.mac.identity=-
+      - run: node scripts/verify-update.js darwin arm64
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          cp Jiwa-*-mac-arm64.dmg Jiwa-Mac-AppleSilicon.dmg
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            Jiwa-*-mac-arm64.dmg Jiwa-*-mac-arm64.zip latest-mac.yml Jiwa-Mac-AppleSilicon.dmg
+
+  publish:
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify uploaded files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft |
+            jq -e --arg v "${TAG#v}" '
+              .isDraft and
+              ([.assets[] | select(.state == "uploaded" and .size > 0) | .name] as $files |
+                (["Jiwa-\($v)-win-x64-Setup.exe", "Jiwa-\($v)-win-x64-Setup.exe.blockmap",
+                  "Jiwa-\($v)-win-x64.zip", "Jiwa-Windows-Setup.exe", "Jiwa-Windows-Portable.zip",
+                  "Jiwa-\($v)-mac-arm64.dmg", "Jiwa-\($v)-mac-arm64.zip", "Jiwa-Mac-AppleSilicon.dmg",
+                  "latest.yml", "latest-mac.yml"] - $files | length == 0))'
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest

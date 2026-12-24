@@ -1,0 +1,108 @@
+main {
+  border-radius: var(--radius-sheet);
+  overflow: hidden;
+  width: 352px;
+}
+header {
+  align-items: center;
+  display: flex;
+  gap: 9px;
+  height: 42px;
+  padding: 0 6px 0 7px;
+}
+header img {
+  border-radius: var(--radius-small);
+  height: 28px;
+  width: 28px;
+}
+#waiting {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#wave {
+  height: 26px;
+  width: 56px;
+}
+section {
+  padding: 4px 16px 16px;
+}
+#details {
+  max-height: 160px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+#picture {
+  background: var(--color-well);
+  border-radius: var(--radius-tile);
+  height: 104px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  position: relative;
+}
+#preview {
+  display: block;
+  position: absolute;
+  width: 100%;
+}
+#preview.whole {
+  height: 100%;
+  object-fit: contain;
+}
+#ring {
+  border: 3px solid var(--color-sky);
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 2px var(--color-primary);
+  height: 40px;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 40px;
+}
+#how {
+  color: var(--color-text-2);
+  font-size: var(--size-caption);
+  padding-top: 12px;
+}
+#how:empty {
+  display: none;
+}
+/* On a Mac with a notch the question drops from the island: black like the
+   notch and outlined in white, in light and dark mode alike. */
+:root.island {
+  color-scheme: dark;
+  --surface: #000;
+  --color-surface-solid: #000;
+  --color-surface-top: #000;
+  --color-surface-bottom: #000;
+  --color-text: #f4f4f5;
+  --color-text-2: #c9cbd1;
+  --color-text-3: #a4a7b0;
+  --color-well: #17181c;
+  --color-fill: #ffffff1c;
+  --color-fill-hover: #ffffff30;
+  --color-line: #ffffffe0;
+  --color-on-light: #000;
+  --color-primary: #fff;
+  --color-key-face: #e4e4e7;
+  --color-ok: #77dabb;
+  --color-ice: #90bfff;
+  --color-sky: #78afff;
+  --color-stop: #ff8d85;
+  --color-warn: #f2c063;
+  --color-outline: #ffffff80;
+}
+.island main {
+  border-radius: 20px;
+}
+.island header img {
+  filter: grayscale(1) brightness(1.6);
+}
+.island .btn.pri {
+  background: #fff;
+  color: #000;
+}
+.island .btn.pri:hover {
+  background: #e4e4e7;
+  color: #000;
+}

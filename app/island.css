@@ -1,0 +1,384 @@
+/* A black shape that grows out of the MacBook notch, as tall as the notch
+   itself, outlined in white. It's black in light and dark mode alike. */
+:root {
+  color-scheme: dark;
+  /* From the main process: where the notch is in this window, and the room
+     each side has. */
+  --notch-x: 154px;
+  --notch-w: 180px;
+  --notch-h: 32px;
+  --left-max: 150px;
+  --right: 30px;
+  --row: 26px;
+  --ink: #f4f4f5;
+  --muted: #b4b6bd;
+  --listen: #77dabb;
+  --work: #90bdff;
+  --warn: #f2c063;
+  --done: #77dabb;
+  --reply: #c9dcf8;
+  --mute: #ff8d85;
+  --tone: var(--ink);
+  --outline: #ffffffe0;
+  /* The voice ridge from the floating bar, in white on black. */
+  --color-text: #ffffff;
+  --color-ice: #66d7ff;
+  /* Springs, as notch apps on the Mac move. Opening: response 0.42 s with a
+     little bounce (3%). Closing: no bounce, quick at first, settling into
+     the notch. */
+  --open: linear(
+    0,
+    0.017,
+    0.061,
+    0.123,
+    0.199,
+    0.281,
+    0.366,
+    0.45,
+    0.531,
+    0.607,
+    0.676,
+    0.739,
+    0.795,
+    0.843,
+    0.884,
+    0.919,
+    0.948,
+    0.972,
+    0.99,
+    1.004,
+    1.015,
+    1.022,
+    1.027,
+    1.03,
+    1.031,
+    1.031,
+    1.03,
+    1.028,
+    1.026,
+    1.024,
+    1.021,
+    1.018,
+    1.016,
+    1.013,
+    1.011,
+    1.009,
+    1.007,
+    1.006,
+    1.004,
+    1.003,
+    1
+  );
+  --close: linear(
+    0,
+    0.068,
+    0.208,
+    0.362,
+    0.505,
+    0.624,
+    0.721,
+    0.795,
+    0.852,
+    0.893,
+    0.924,
+    0.946,
+    0.962,
+    0.973,
+    0.981,
+    0.987,
+    0.991,
+    0.994,
+    0.996,
+    0.997,
+    1
+  );
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+body {
+  position: relative;
+  font:
+    600 12px -apple-system,
+    BlinkMacSystemFont,
+    "Helvetica Neue",
+    sans-serif;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+/* Flush with the top of the screen like the notch, its sides and bottom
+   rounded and outlined. The island script sets how wide each side is:
+   --lw to the left of the notch, --rw to the right. */
+#island {
+  --lw: 110px;
+  --rw: var(--right);
+  position: absolute;
+  top: 0;
+  left: calc(var(--notch-x) - var(--lw));
+  box-sizing: border-box;
+  width: calc(var(--lw) + var(--notch-w) + var(--rw));
+  height: var(--notch-h);
+  overflow: hidden;
+  background: #000;
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 0 0 1px var(--outline);
+  transition:
+    left 0.51s var(--open),
+    width 0.51s var(--open),
+    height 0.51s var(--open),
+    border-radius 0.3s ease,
+    box-shadow 0.25s ease;
+}
+#island.tall {
+  height: calc(var(--notch-h) + var(--row));
+  border-radius: 0 0 18px 18px;
+}
+/* Folded into the notch: the content goes first, then the shape follows,
+   leaving no outline behind. */
+#island.closed {
+  left: var(--notch-x);
+  width: var(--notch-w);
+  height: var(--notch-h);
+  border-radius: 0 0 9px 9px;
+  box-shadow: 0 0 0 1px transparent;
+  transition:
+    left 0.4s var(--close) 0.06s,
+    width 0.4s var(--close) 0.06s,
+    height 0.4s var(--close) 0.06s,
+    border-radius 0.3s ease 0.06s,
+    box-shadow 0.2s ease 0.1s;
+}
+/* Each side rides its own edge out of the notch, coming into focus once the
+   shape has mostly opened. */
+#left,
+#right,
+#detail {
+  position: absolute;
+  box-sizing: border-box;
+  transition:
+    opacity 0.22s ease 0.12s,
+    filter 0.3s ease 0.1s,
+    transform 0.45s var(--open) 0.08s;
+}
+#left {
+  top: 0;
+  left: 0;
+  width: var(--lw);
+  height: var(--notch-h);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 12px;
+  transform-origin: right center;
+}
+/* The voice moving, just before ×. */
+#activity {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+#right {
+  top: 0;
+  right: 0;
+  width: var(--rw);
+  height: var(--notch-h);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 0 7px 0 6px;
+  transform-origin: left center;
+}
+.closed #left,
+.closed #right,
+.closed #detail {
+  opacity: 0;
+  filter: blur(5px);
+  transform: scale(0.88);
+  transition:
+    opacity 0.12s ease,
+    filter 0.12s ease,
+    transform 0.15s ease;
+}
+#close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff24;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+#close:hover {
+  background: #ffffff45;
+}
+#close:active {
+  transform: scale(0.9);
+}
+#close:focus-visible {
+  outline: 2px solid var(--work);
+  outline-offset: 1px;
+}
+#close svg {
+  width: 8px;
+  height: 8px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+#mark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: var(--tone);
+  transition: fill 0.3s;
+}
+#label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* A new word comes into focus in place of the last. */
+#label.swap {
+  animation: swap 0.34s var(--open);
+}
+@keyframes swap {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(4px);
+  }
+}
+#measure {
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+}
+#wave,
+#dots,
+#check,
+#mute {
+  display: none;
+}
+#wave {
+  width: 20px;
+  height: 13px;
+}
+[data-mark="wave"] #wave,
+[data-mark="check"] #check,
+[data-mark="mute"] #mute {
+  display: block;
+}
+[data-mark="dots"] #dots {
+  display: flex;
+}
+#dots {
+  gap: 3px;
+}
+#dots b {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--tone);
+  animation: bob 1s infinite ease-in-out;
+}
+#dots b:nth-child(2) {
+  animation-delay: 0.15s;
+}
+#dots b:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes bob {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+#check {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#mute {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--mute);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+#detail {
+  top: var(--notch-h);
+  left: 0;
+  right: 0;
+  height: var(--row);
+  margin: 0;
+  padding: 0 16px 6px;
+  line-height: calc(var(--row) - 6px);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#island:not(.tall) #detail {
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.listen {
+  --tone: var(--listen);
+}
+.work {
+  --tone: var(--work);
+}
+.warn {
+  --tone: var(--warn);
+}
+.done {
+  --tone: var(--done);
+}
+.reply {
+  --tone: var(--reply);
+}
+.muted {
+  --tone: var(--mute);
+}
+@media (prefers-reduced-motion: reduce) {
+  #island,
+  #island.closed,
+  #left,
+  #right,
+  #detail {
+    transition: opacity 0.15s;
+  }
+  #label.swap,
+  #dots b {
+    animation: none;
+  }
+}

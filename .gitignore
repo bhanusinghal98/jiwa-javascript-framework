@@ -1,0 +1,39 @@
+# Dependencies and build output
+node_modules/
+dist/
+release/
+out/
+vendor/
+coverage/
+
+# Secrets: never commit keys, tokens or certificates
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.cer
+*.mobileprovision
+secrets.json
+credentials.json
+
+# Per-user app data (API keys live here, encrypted, outside the repo)
+preferences.json
+preferences.json.*
+
+# Archives and logs
+*.zip
+*.7z
+*.log
+npm-debug.log*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+__pycache__/
+
+jiwa-tests.txt

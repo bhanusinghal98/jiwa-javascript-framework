@@ -1,0 +1,64 @@
+:root {
+  --color-surface-top: #222327;
+  --color-surface-bottom: #222327;
+  --color-surface-solid: #222327;
+  --color-accent: #1962c6;
+  --color-sky: #78afff;
+  --color-ice: #90bfff;
+  --color-well: #141519;
+  --color-text-2: #dfdfe3;
+  --color-text-3: #bdbfc6;
+  --color-line: #ffffff22;
+  --surface: var(--color-surface-solid);
+}
+#bar {
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+#command img,
+header img {
+  border-radius: 0;
+  filter: grayscale(1) brightness(1.6);
+}
+#go.mic {
+  background: var(--color-text);
+  color: var(--color-on-light);
+}
+#win {
+  background: var(--surface);
+}
+#sky,
+#scrim {
+  opacity: 0;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --color-surface-solid: #fff;
+    --color-surface-top: #fff;
+    --color-surface-bottom: #fff;
+    --color-text: #191a1e;
+    --color-text-2: #35363d;
+    --color-text-3: #595d69;
+    --color-well: #f4f5f7;
+    --color-fill: #0000000c;
+    --color-fill-hover: #00000016;
+    --color-line: #00000020;
+    --color-on-light: #fff;
+    --color-primary: #191a1e;
+    --color-ok: #11795a;
+    --color-ice: #175fb3;
+    --color-sky: #1659a1;
+    --color-stop: #b32b27;
+    --color-warn: #8d5400;
+    --color-outline: #777;
+  }
+  #command img,
+  header img {
+    filter: brightness(0.15) grayscale(1);
+  }
+  .btn.pri,
+  .btn.pri:hover {
+    background: #191a1e;
+    color: white;
+  }
+}

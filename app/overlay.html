@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Opensky Overlay</title>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'"
+    />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="label.css" />
+    <style>
+      .mark.pointer {
+        animation: none;
+        position: absolute;
+        filter: drop-shadow(0 2px 3px #102a5355);
+        pointer-events: none;
+      }
+      .mark.pulse {
+        position: absolute;
+        box-sizing: border-box;
+        border: 3px solid #1962c6;
+        background: rgba(25, 98, 198, 0.16);
+        box-shadow: 0 0 0 2px white;
+        border-radius: 50%;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <script src="label.js"></script>
+    <script src="overlay.js"></script>
+  </body>
+</html>

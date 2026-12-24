@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; script-src 'self'"
+    />
+    <link rel="stylesheet" href="island.css" />
+  </head>
+  <body>
+    <main id="island" class="closed">
+      <div id="left">
+        <svg id="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M1 27 13 4Q16 -1 19 4L31 27 17 21 10 25 16 11 7 27Z" />
+          <circle cx="16" cy="27" r="2" />
+        </svg>
+        <span id="label" role="status"></span>
+      </div>
+      <div id="right">
+        <span id="activity" aria-hidden="true">
+          <canvas id="wave"></canvas>
+          <i id="dots"><b></b><b></b><b></b></i>
+          <svg id="check" viewBox="0 0 12 12">
+            <path d="M2.5 6.4 5 8.8 9.6 3.6" />
+          </svg>
+          <svg id="mute" viewBox="0 0 14 14">
+            <rect x="5" y="1.5" width="4" height="7" rx="2" />
+            <path d="M3 6.6a4 4 0 0 0 8 0M7 10.6v2M2 2l10 10" />
+          </svg>
+        </span>
+        <button
+          id="close"
+          type="button"
+          aria-label="Stop Jiwa"
+          title="Stop Jiwa"
+        >
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M3 3l6 6M9 3l-6 6" />
+          </svg>
+        </button>
+      </div>
+      <p id="detail"></p>
+    </main>
+    <span id="measure" aria-hidden="true"></span>
+    <script src="wave.js"></script>
+    <script src="island-ui.js"></script>
+  </body>
+</html>

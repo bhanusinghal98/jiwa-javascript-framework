@@ -1,0 +1,150 @@
+/* The small card in the corner. Same surface, type and colors as the
+   dashboard and the floating bar. */
+:root {
+  color-scheme: dark;
+  --surface: #222327;
+  --ink: #f4f4f5;
+  --muted: #afb1b9;
+  --line: #ffffff22;
+  --key: #ffffff14;
+  --listen: #77dabb;
+  --work: #90bdff;
+  --warn: #f2c063;
+  --stop: #ff8d85;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --surface: #ffffff;
+    --ink: #191a1e;
+    --muted: #64666e;
+    --line: #00000020;
+    --key: #0000000a;
+    --listen: #14805d;
+    --work: #1866c1;
+    --warn: #8d5400;
+    --stop: #b32b27;
+  }
+}
+html,
+body {
+  background: transparent;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 10px;
+  box-sizing: border-box;
+  font:
+    13px "Segoe UI Variable",
+    "Segoe UI",
+    sans-serif;
+  user-select: none;
+}
+#card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 9px 12px 9px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 4px 14px #0000002e;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 200ms ease,
+    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#card.shown {
+  opacity: 1;
+  transform: none;
+}
+svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 13px;
+}
+#dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex: none;
+}
+.listen #dot {
+  background: var(--listen);
+  animation: breathe 1.4s ease-in-out infinite;
+}
+.work #dot {
+  background: var(--work);
+  animation: breathe 0.9s ease-in-out infinite;
+}
+.done #dot {
+  background: var(--listen);
+}
+.warn #dot {
+  background: var(--warn);
+}
+.error #dot {
+  background: var(--stop);
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #dot {
+    animation: none !important;
+  }
+  #card {
+    transition: none;
+  }
+}
+#event {
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#event:empty {
+  display: none;
+}
+kbd {
+  flex: none;
+  font:
+    11px "Segoe UI Variable",
+    "Segoe UI",
+    sans-serif;
+  color: var(--muted);
+  background: var(--key);
+  box-shadow: inset 0 0 0 1px var(--line);
+  border-radius: 6px;
+  padding: 3px 7px;
+}

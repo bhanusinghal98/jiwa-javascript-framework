@@ -1,0 +1,169 @@
+{
+  "name": "jiwa",
+  "productName": "Jiwa",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Voice assistant for Windows and macOS in Hindi, English and Hinglish",
+  "author": "Aryabandhu and Yashu Developer",
+  "main": "app/main.js",
+  "scripts": {
+    "start": "node scripts/start.js",
+    "test:fixtures": "node scripts/reference-data.js",
+    "pretest": "node scripts/reference-data.js",
+    "precheck": "node scripts/reference-data.js",
+    "test": "node --test",
+    "pack": "electron-builder --dir --config.appId=app.jiwa.desktop.dev --publish never",
+    "dist": "electron-builder --publish never",
+    "servers": "node scripts/whisper.js && node scripts/llama.js",
+    "whisper": "node scripts/whisper.js",
+    "test:whisper": "node scripts/check-whisper.js",
+    "test:llama": "node scripts/check-llama.js",
+    "smoke": "node scripts/start.js scripts/smoke.js",
+    "check": "node --test",
+    "design": "node scripts/design.js",
+    "design:screens": "node scripts/start.js scripts/design-screens.js",
+    "audit:deps": "node scripts/check-dependencies.js && npm audit --include=dev --include=optional --include=peer --audit-level=moderate && npm audit signatures",
+    "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Opensky-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
+    "test:chatgpt": "node scripts/start.js scripts/check-chatgpt.js",
+    "test:gnome": "node scripts/start.js scripts/check-gnome.js",
+    "test:gemini": "node scripts/check-gemini.js",
+    "test:local": "node scripts/start.js scripts/check-local.js",
+    "test:scroll": "node scripts/start.js scripts/check-scroll.js",
+    "results": "node scripts/results.js",
+    "post": "node scripts/post.js",
+    "verify:mac": "bash scripts/verify-mac.sh",
+    "assets": "node scripts/assets.js",
+    "demo-previews": "node scripts/start.js scripts/demo-previews.js",
+    "screenshots": "node scripts/start.js scripts/screenshots.js",
+    "costs": "node scripts/costs.js"
+  },
+  "build": {
+    "appId": "app.jiwa.desktop",
+    "files": [
+      "app/**",
+      "assets/**",
+      "!node_modules/@tesseract.js-data/eng/4.0.0/**"
+    ],
+    "npmRebuild": false,
+    "publish": {
+      "provider": "github",
+      "owner": "AryaBandhu",
+      "repo": "jiwa",
+      "releaseType": "release"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "hardenedRuntime": true,
+      "entitlements": "packaging/entitlements.mac.plist",
+      "entitlementsInherit": "packaging/entitlements.mac.plist",
+      "signIgnore": [
+        "\\.(pak|bin|dat|car|asar|icns)$"
+      ],
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Jiwa listens while voice control is active."
+      },
+      "files": [
+        "app/**",
+        "assets/**",
+        "!node_modules/@tesseract.js-data/eng/4.0.0/**",
+        "!node_modules/@koromix/koffi-win32-*/**",
+        "!node_modules/@koromix/koffi-linux-*/**"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "files": [
+        "app/**",
+        "assets/**",
+        "!node_modules/@tesseract.js-data/eng/4.0.0/**",
+        "!node_modules/@koromix/koffi-darwin-*/**",
+        "!node_modules/@koromix/koffi-linux-*/**"
+      ],
+      "asarUnpack": [
+        "app/*.ps1",
+        "app/wake.json"
+      ]
+    },
+    "icon": "assets/icon.png",
+    "afterPack": "./scripts/verify-package.js",
+    "linux": {
+      "asarUnpack": [
+        "app/gnome-portal.py"
+      ],
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ],
+      "category": "Utility",
+      "executableName": "opensky",
+      "files": [
+        "app/**",
+        "assets/**",
+        "!node_modules/@tesseract.js-data/eng/4.0.0/**",
+        "!node_modules/koffi/**",
+        "!node_modules/@koromix/**"
+      ],
+      "extraResources": [
+        "packaging/omarchy/opensky.lua",
+        "assets/icon.png"
+      ]
+    },
+    "artifactName": "Jiwa-${version}-${os}-${arch}.${ext}",
+    "extraResources": [
+      "LICENSE"
+    ],
+    "compression": "normal",
+    "toolsets": {
+      "nsis": "0.0.0"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "packElevateHelper": false,
+      "artifactName": "Jiwa-${version}-win-${arch}-Setup.exe",
+      "shortcutName": "Jiwa",
+      "uninstallDisplayName": "Jiwa"
+    },
+    "productName": "Jiwa"
+  },
+  "devDependencies": {
+    "@electron/asar": "4.3.4",
+    "@resvg/resvg-js": "^2.6.2",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "js-yaml": "4.3.3",
+    "marked": "18.4.1",
+    "prettier": "^3.10.3"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "electron-updater": "6.8.11",
+    "koffi": "^3.5.0",
+    "tesseract-wasm": "0.11.0",
+    "ws": "^8.23.2"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AryaBandhu/jiwa.git"
+  },
+  "homepage": "https://github.com/AryaBandhu/jiwa",
+  "bugs": {
+    "url": "https://github.com/AryaBandhu/jiwa/issues"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "overrides": {
+    "@electron/asar": "$@electron/asar",
+    "tar": "8.1.8",
+    "minimatch@>=7": "11.0.13",
+    "semver@7": "7.8.6"
+  }
+}
